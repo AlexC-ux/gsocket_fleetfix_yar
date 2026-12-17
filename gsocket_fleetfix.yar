@@ -1,5 +1,5 @@
 /*
-   gsocket / gs-netcat + attacker "fleet-fix" kit — YARA rules
+   gsocket / gs-netcat + attacker "fleet-fix" kit - YARA rules
    ---------------------------------------------------------------------------
    Purpose : detect the gs-netcat reverse-tunnel agent, its official deploy
              script, the attacker's cron-driven reverse-tunnel manager and
