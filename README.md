@@ -1,11 +1,15 @@
-# gsocket / gs-netcat + "fleet-fix" — YARA rules
+# GSocket and fleet-fix detection and Linux incident response
+
+[Scan files with YARA](#usage) · [Diagnose and clean a Linux host](#live-linux-response-with-rescuesh)
+
+The repository includes four YARA rules and a standalone Bash script for live Linux incident response.
 
 YARA rules to detect the **gs-netcat / gsocket** reverse-tunnelling agent, its deploy script, the attacker's cron-driven reverse-SSH tunnel manager (`run.sh`) and the **"fleet-fix"** panel/web-shell glue used to launch and manage gs-netcat.
 
-- **Version:** 1.0 (README rev. 1.2)
+- **Version:** 1.0 (README rev. 1.3, 2026-12-18)
 - **Date:** 2026-12-17
 - **Author:** Unknown
-- **License:** MIT (rule meta) / **CC0 1.0** (`yarahub_license`)
+- **Rule license:** MIT (rule meta) / **CC0 1.0** (`yarahub_license`)
 - **TLP:** WHITE
 - **YARA:** >= 4.0 (no external modules; metadata `hash` is informational only)
 - **Published on YARAify / YARAhub:** yes, 2026-12-17 (4 rules, status `Hunting`)
@@ -25,11 +29,66 @@ YARA rules to detect the **gs-netcat / gsocket** reverse-tunnelling agent, its d
 | `yarahub/linux_script_gsocket_deploy.yar` | YARAify upload #2 |
 | `yarahub/linux_script_reverse_tunnel_kit.yar` | YARAify upload #3 |
 | `yarahub/linux_kit_fleetfix_gsocket_panel.yar` | YARAify upload #4 |
+| [`rescue.sh`](./rescue.sh) | Live Linux diagnosis and targeted cleanup with console and file logging |
 | `README.md` | Documentation |
 
 > YARAify accepts **one YARA rule per file** and only **ASCII text** files.
 > The original `gsocket_fleetfix.yar` is kept unchanged (all four rules);
 > the `yarahub/` copies are the per-rule ASCII splits used for submission.
+
+---
+
+## Live Linux response with `rescue.sh`
+
+[`rescue.sh`](./rescue.sh) checks a running Linux host for persistence associated with the observed GSocket, Orban (reverse SSH), and SSH-IT deployment. It uses its own checks, including 12 SHA-256 hashes. It runs independently of YARA. A YARA match alone never triggers cleanup.
+
+> [!WARNING]
+> Isolate the host at the network boundary and preserve a snapshot before cleanup. Use a trusted console. Cleanup can disconnect an active SSH session. Review the diagnostic output for authorized deployments before running `clean`.
+
+### 1. Diagnose
+
+Review the script on a trusted machine and copy it to `/root/rescue.sh`. Run as root with Bash 4.4 or later.
+
+```bash
+/usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME=/root /bin/bash -p /root/rescue.sh diagnose
+```
+
+This writes a private log and leaves the inspected files, services, and processes unchanged. Check the results for:
+
+- GSocket binaries, associated secrets, and startup entries in systemd, cron, and shell profiles.
+- Orban (`.ob`), its command wrapper (`.ob.arm`), the watchdog (`.swd`), and the keepalive script (`.gs-keep.sh`).
+- SSH-IT shell hooks, `ptyspy` binaries, and possible credential logs.
+- Mounts obscuring process directories under `/proc` and TCP connections to `213.183.54.19`.
+
+### 2. Clean
+
+```bash
+/usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME=/root /bin/bash -p /root/rescue.sh clean
+```
+
+**Changes begin immediately.** The script removes matching mounts over numeric PID directories only when they refer to the same device and inode as `/dev/shm`. It attempts to stop matched services and processes, backs up files before editing or removing them, and removes recognized startup lines. It waits **65 seconds** and scans again to catch persistence that reappears on a one-minute schedule. Check the final `SUMMARY` after `RESCAN`.
+
+### Logs and exit codes
+
+Each run prints its log path on the first line and writes the same status messages to the console and `/var/log/ir-linux.XXXXXXXX/run.log`. Cleanup may also create a `manifest` and numbered `.bin` backups in that directory. Treat these as sensitive evidence. They can contain credentials and executable malware.
+
+| Exit | Meaning |
+|---|---|
+| `0` | No remaining `MATCH` or `REVIEW` findings in the checked locations. Informational `TRACE` entries may remain. |
+| `1` | Matches or items requiring manual review remain. |
+| `2` | An error occurred or the run was incomplete. Earlier changes may still be in effect. |
+
+### Requirements and limits
+
+The script expects Linux `/proc`, GNU coreutils, Bash, awk, grep, cmp, and util-linux tools. Some checks and actions require `ss`, `crontab`, `setpriv`, or `systemctl`. This workflow requires neither Python nor YARA.
+
+Coverage is limited to the implemented indicators. The script does not block traffic, revoke credentials, or automatically remove every file matched by the YARA rules. The 65-second check cannot rule out daily jobs or delayed reinfection. A compromised host can also hide evidence from local tools.
+
+After suspected credential theft, revoke exposed keys and sessions from a trusted device, rotate affected secrets, and investigate downstream SSH destinations. If an attacker had root access, rebuild from a trusted image before returning the host to service.
+
+### Validation
+
+An isolated Linux test found 21 indicators and reported zero remaining matches after the 65-second rescan. The test used inert sample files, simulated processes, a real user crontab, and a simulated systemd interface. Live malware was never executed. This test does not establish recovery on a compromised production host.
 
 ---
 
@@ -77,6 +136,8 @@ Matches attacker-kit files (not ELF, < 5 MB) when either:
 
 ## YARAify publication
 
+The status and match counts below are a snapshot from 2026-12-17.
+
 All four rules are deployed on YARAify (Hunting) since **2026-12-17 20:17 UTC**.
 
 | Rule | YARAify file | `yarahub_uuid` | `yarahub_reference_md5` | Status | Matches |
@@ -123,7 +184,9 @@ yarahub_reference_md5        = "<md5 of a matching sample>"
 
 ```bash
 # scan a directory recursively with the combined file
-yara -r gsocket_fleetfix.yar /root /tmp /usr/local/bin
+for target in /root /tmp /usr/local/bin; do
+  yara -r gsocket_fleetfix.yar "$target"
+done
 
 # or with a single YARAify-split rule
 yara yarahub/linux_script_gsocket_deploy.yar suspicious.bin
@@ -140,7 +203,7 @@ yarac gsocket_fleetfix.yar /dev/null
 ```xml
 <localfile>
   <log_format>full_command</log_format>
-  <command>yara -r /opt/yara/gsocket_fleetfix.yar /tmp /usr/local/bin /root 2>/dev/null</command>
+  <command>yara -r /opt/yara/gsocket_fleetfix.yar /usr/local/bin</command>
   <frequency>300</frequency>
 </localfile>
 ```
@@ -196,7 +259,7 @@ Add FIM (`syscheck`) realtime on `/root/.ssh`, `/etc/cron*`, `/etc/systemd/syste
 
 ---
 
-## Testing
+## YARA rule testing
 
 - Compiles on YARA **2.0.0 – 4.5.5** and yarax **0.9.0 – 1.17.0** (verified).
 - YARAify uses YARA **4.2.1** — compatible.
@@ -217,8 +280,9 @@ Add FIM (`syscheck`) realtime on `/root/.ssh`, `/etc/cron*`, `/etc/systemd/syste
 
 ---
 
-## License & sharing
+## YARA rule licensing and sharing
 
 - **License:** MIT (rule meta `license`); YARAhub sharing license: **CC0 1.0** (`yarahub_license`)
 - **TLP:** WHITE — free to share and incorporate into detection rulesets
 - Attribution appreciated: *"gsocket / fleet-fix YARA rules (v1.0, 2026-12-17)"*
+
