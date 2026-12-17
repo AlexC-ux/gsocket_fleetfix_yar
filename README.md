@@ -2,7 +2,7 @@
 
 YARA rules to detect the **gs-netcat / gsocket** reverse-tunnelling agent, its deploy script, the attacker's cron-driven reverse-SSH tunnel manager (`run.sh`) and the **"fleet-fix"** panel/web-shell glue used to launch and manage gs-netcat.
 
-- **Version:** 1.0 (README rev. 1.1)
+- **Version:** 1.0 (README rev. 1.2)
 - **Date:** 2026-12-17
 - **Author:** Unknown
 - **License:** MIT (rule meta) / **CC0 1.0** (`yarahub_license`)
@@ -35,12 +35,12 @@ YARA rules to detect the **gs-netcat / gsocket** reverse-tunnelling agent, its d
 
 ## Rules
 
-| # | Rule | Targets | Category | Confidence |
-|---|---|---|---|---|
-| 1 | `Linux_Tool_GSocket_gs_netcat` | `gs-netcat` / `gsocket` ELF binary | tool | medium (dual-use) |
-| 2 | `Linux_Script_GSocket_Deploy` | gsocket.io deploy script (`go.sh` / `gs_x`) | installer | medium-high |
-| 3 | `Linux_Script_ReverseTunnel_Kit` | `run.sh` reverse-SSH/autossh tunnel manager | persistence | high |
-| 4 | `Linux_Kit_FleetFix_GSocket_Panel` | `fleet-fix` panel / WebShell kit files | backdoor | high |
+| # | Rule | Targets | Category | Confidence | YARAify |
+|---|---|---|---|---|---|
+| 1 | `Linux_Tool_GSocket_gs_netcat` | `gs-netcat` / `gsocket` ELF binary | tool | medium (dual-use) | [search](https://yaraify.abuse.ch/search/yara/Linux_Tool_GSocket_gs_netcat/) |
+| 2 | `Linux_Script_GSocket_Deploy` | gsocket.io deploy script (`go.sh` / `gs_x`) | installer | medium-high | [search](https://yaraify.abuse.ch/search/yara/Linux_Script_GSocket_Deploy/) |
+| 3 | `Linux_Script_ReverseTunnel_Kit` | `run.sh` reverse-SSH/autossh tunnel manager | persistence | high | [search](https://yaraify.abuse.ch/search/yara/Linux_Script_ReverseTunnel_Kit/) |
+| 4 | `Linux_Kit_FleetFix_GSocket_Panel` | `fleet-fix` panel / WebShell kit files | backdoor | high | [search](https://yaraify.abuse.ch/search/yara/Linux_Kit_FleetFix_GSocket_Panel/) |
 
 ### 1. `Linux_Tool_GSocket_gs_netcat`
 
@@ -81,10 +81,17 @@ All four rules are deployed on YARAify (Hunting) since **2026-12-17 20:17 UTC**.
 
 | Rule | YARAify file | `yarahub_uuid` | `yarahub_reference_md5` | Status | Matches |
 |---|---|---|---|---|---|
-| `Linux_Tool_GSocket_gs_netcat` | `yarahub/linux_tool_gsocket_gs_netcat.yar` | `cd54fdd1-7ad6-44dd-a51c-9cf8eccc8f07` | `c88cb8c5538cea56ead599e320095cfa` | Hunting | 0 / never |
-| `Linux_Script_GSocket_Deploy` | `yarahub/linux_script_gsocket_deploy.yar` | `7f3c2a9e-5b14-4d6e-9a21-0c8f5e2b7d43` | `a8c65841e79b8eb42e431a437f092c66` | Hunting | **1** (2026-12-17 20:18:56) |
-| `Linux_Script_ReverseTunnel_Kit` | `yarahub/linux_script_reverse_tunnel_kit.yar` | `a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d` | `72229d6c9a3da24474c16079accd623d` | Hunting | 0 / never |
-| `Linux_Kit_FleetFix_GSocket_Panel` | `yarahub/linux_kit_fleetfix_gsocket_panel.yar` | `9e4b6c2a-1d7f-4b8e-b3a5-6f0c2d9e7a14` | `ed8bcfeea37b7da3e7c76de28352dacb` | Hunting | 0 / never |
+| [`Linux_Tool_GSocket_gs_netcat`](https://yaraify.abuse.ch/search/yara/Linux_Tool_GSocket_gs_netcat/) | `yarahub/linux_tool_gsocket_gs_netcat.yar` | `cd54fdd1-7ad6-44dd-a51c-9cf8eccc8f07` | `c88cb8c5538cea56ead599e320095cfa` | Hunting | 0 / never |
+| [`Linux_Script_GSocket_Deploy`](https://yaraify.abuse.ch/search/yara/Linux_Script_GSocket_Deploy/) | `yarahub/linux_script_gsocket_deploy.yar` | `7f3c2a9e-5b14-4d6e-9a21-0c8f5e2b7d43` | `a8c65841e79b8eb42e431a437f092c66` | Hunting | **1** (2026-12-17 20:18:56) |
+| [`Linux_Script_ReverseTunnel_Kit`](https://yaraify.abuse.ch/search/yara/Linux_Script_ReverseTunnel_Kit/) | `yarahub/linux_script_reverse_tunnel_kit.yar` | `a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d` | `72229d6c9a3da24474c16079accd623d` | Hunting | 0 / never |
+| [`Linux_Kit_FleetFix_GSocket_Panel`](https://yaraify.abuse.ch/search/yara/Linux_Kit_FleetFix_GSocket_Panel/) | `yarahub/linux_kit_fleetfix_gsocket_panel.yar` | `9e4b6c2a-1d7f-4b8e-b3a5-6f0c2d9e7a14` | `ed8bcfeea37b7da3e7c76de28352dacb` | Hunting | 0 / never |
+
+### Public rule searches on YARAify
+
+- `Linux_Tool_GSocket_gs_netcat` — <https://yaraify.abuse.ch/search/yara/Linux_Tool_GSocket_gs_netcat/>
+- `Linux_Script_GSocket_Deploy` — <https://yaraify.abuse.ch/search/yara/Linux_Script_GSocket_Deploy/>
+- `Linux_Script_ReverseTunnel_Kit` — <https://yaraify.abuse.ch/search/yara/Linux_Script_ReverseTunnel_Kit/>
+- `Linux_Kit_FleetFix_GSocket_Panel` — <https://yaraify.abuse.ch/search/yara/Linux_Kit_FleetFix_GSocket_Panel/>
 
 ### Confirmed public match
 
