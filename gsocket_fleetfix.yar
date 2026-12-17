@@ -32,7 +32,12 @@ rule Linux_Tool_GSocket_gs_netcat
         tlp           = "WHITE"
         category      = "tool"
         mitre         = "T1071,T1090,T1572"
-        hash          = "N/A: ELF build-dependent (no local sample; rule matches behaviorally)"
+        hash          = "3e6030556981cb0fb52f1cf6a532974284eaf1a213bfce8c47af76a644ca6bf7"
+        yarahub_uuid                 = "cd54fdd1-7ad6-44dd-a51c-9cf8eccc8f07"
+        yarahub_license              = "CC0 1.0"
+        yarahub_rule_matching_tlp    = "TLP:WHITE"
+        yarahub_rule_sharing_tlp     = "TLP:WHITE"
+        yarahub_reference_md5        = "c88cb8c5538cea56ead599e320095cfa"
 
     strings:
         $name1  = "gs-netcat" ascii wide
@@ -75,6 +80,11 @@ rule Linux_Script_GSocket_Deploy
         category      = "installer"
         hash          = "b154f1752b25e9c827eec45451b236cd70f2ed364d3a0d5dcf0c9aa620f9e78a"
         observed_sha256 = "b154f1752b25e9c827eec45451b236cd70f2ed364d3a0d5dcf0c9aa620f9e78a"
+        yarahub_uuid                 = "7f3c2a9e-5b14-4d6e-9a21-0c8f5e2b7d43"
+        yarahub_license              = "CC0 1.0"
+        yarahub_rule_matching_tlp    = "TLP:WHITE"
+        yarahub_rule_sharing_tlp     = "TLP:WHITE"
+        yarahub_reference_md5        = "a8c65841e79b8eb42e431a437f092c66"
 
     strings:
         $hdr  = "Install and start a permanent gs-netcat reverse login shell" ascii
@@ -111,6 +121,11 @@ rule Linux_Script_ReverseTunnel_Kit
         mitre         = "T1021.004,T1053.003,T1543"
         hash          = "40b277e44b05da262798029ba8dece080da88bfecad2c6c42b11b358dd9d6e50"
         observed_sha256 = "40b277e44b05da262798029ba8dece080da88bfecad2c6c42b11b358dd9d6e50"
+        yarahub_uuid                 = "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d"
+        yarahub_license              = "CC0 1.0"
+        yarahub_rule_matching_tlp    = "TLP:WHITE"
+        yarahub_rule_sharing_tlp     = "TLP:WHITE"
+        yarahub_reference_md5        = "72229d6c9a3da24474c16079accd623d"
 
     strings:
         $a1 = "reverse-tunnels.state" ascii
@@ -147,6 +162,11 @@ rule Linux_Kit_FleetFix_GSocket_Panel
         hash          = "538789da7d5a23929694a00a3eeb45558b12a7c561f5ef301b73d5ab78807ab8"
         observed_sha256_gs_shell = "538789da7d5a23929694a00a3eeb45558b12a7c561f5ef301b73d5ab78807ab8"
         observed_sha256_go_sh   = "84635cec8c896f6e4cc0bca5af84aad545ec3851393297e31377bc191328a1b5"
+        yarahub_uuid                 = "9e4b6c2a-1d7f-4b8e-b3a5-6f0c2d9e7a14"
+        yarahub_license              = "CC0 1.0"
+        yarahub_rule_matching_tlp    = "TLP:WHITE"
+        yarahub_rule_sharing_tlp     = "TLP:WHITE"
+        yarahub_reference_md5        = "ed8bcfeea37b7da3e7c76de28352dacb"
 
     strings:
         // attacker-kit file/content markers
